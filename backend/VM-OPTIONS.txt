@@ -1,0 +1,33 @@
+# IDEA 启动配置说明
+
+## JDK 17/21 用户必读
+
+如果使用 JDK 17 或更高版本，需要在 IDEA 中配置 JVM 参数，否则 MybatisPlus Lambda 插件会报反射访问异常。
+
+### 方法一：修改 Run Configuration（推荐）
+
+1. IDEA 菜单 → Run → Edit Configurations
+2. 找到 `ScmsApplication`
+3. 在 **VM options** 输入框中添加：
+
+--add-opens java.base/java.lang.invoke=ALL-UNNAMED
+
+4. 点击 OK，重新启动
+
+### 方法二：使用 JDK 8 运行（无侵入）
+
+1. IDEA → File → Project Structure → Project
+2. SDK 选 JDK 8（如果已安装）
+3. Language level 选 8
+
+### 方法三：使用 Maven 命令启动
+
+mvn spring-boot:run
+
+（pom.xml 已配置 --add-opens 参数，Maven 启动时自动生效）
+
+## 修改了什么
+
+- DruidConfig.java：WallFilter 和 StatFilter 显式设置 dbType=DbType.postgresql（openGauss PG协议）
+- application.yml：移除 filters: stat,wall（避免 Druid 自动创建无 dbType 的 filter）
+- pom.xml：MybatisPlus 3.5.3.1 → 3.5.5（修复 JDK 17 Lambda 兼容），添加 jvmArguments
