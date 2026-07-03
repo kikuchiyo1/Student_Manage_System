@@ -2,19 +2,15 @@ package com.scms.config;
 
 import com.alibaba.druid.DbType;
 import com.alibaba.druid.filter.stat.StatFilter;
-import com.alibaba.druid.pool.DruidDataSource;
 import com.alibaba.druid.support.http.StatViewServlet;
 import com.alibaba.druid.support.http.WebStatFilter;
 import com.alibaba.druid.wall.WallConfig;
 import com.alibaba.druid.wall.WallFilter;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 
-import javax.sql.DataSource;
 import java.util.*;
 
 /**
@@ -72,21 +68,10 @@ public class DruidConfig {
     }
 
     /**
-     * 数据源 Bean：从 application.yml 读取 spring.datasource.druid.* 配置
-     * 使用参数注入确保 WallFilter/StatFilter 已正确初始化（dbType 已设置）
+     * 数据源由 Druid Spring Boot Starter 自动配置
+     * （读取 spring.datasource.* + spring.datasource.druid.* 属性）
+     * WallFilter 和 StatFilter 作为 @Bean 会被自动拾取注入到 DruidDataSource
      */
-    @Primary
-    @Bean
-    @ConfigurationProperties(prefix = "spring.datasource.druid")
-    public DataSource druidDataSource(WallFilter wallFilter, StatFilter statFilter) {
-        DruidDataSource dataSource = new DruidDataSource();
-        // 注入已配置好的过滤器（dbType 已设置为 postgresql）
-        List<com.alibaba.druid.filter.Filter> filters = new ArrayList<>(2);
-        filters.add(statFilter);
-        filters.add(wallFilter);
-        dataSource.setProxyFilters(filters);
-        return dataSource;
-    }
 
     /**
      * Druid 监控页面（访问 http://localhost:8080/api/druid/index.html）

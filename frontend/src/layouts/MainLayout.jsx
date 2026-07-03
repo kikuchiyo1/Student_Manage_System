@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Layout, Menu, Dropdown, Avatar, Space, Typography, theme } from 'antd'
-import { LogoutOutlined, RobotOutlined, MessageOutlined } from '@ant-design/icons'
+import { LogoutOutlined, RobotOutlined, UserOutlined } from '@ant-design/icons'
 import { useNavigate, useLocation, Outlet, Navigate } from 'react-router-dom'
 import { getUser, removeToken, getRole } from '../utils/auth'
 import { renderIcon } from '../utils/icons'

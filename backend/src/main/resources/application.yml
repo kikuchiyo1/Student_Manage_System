@@ -8,23 +8,17 @@ spring:
     name: scms
   datasource:
     # ============================================================
-    # openGauss 数据库连接配置（兼容 PostgreSQL 协议，默认端口 5432）
+    # openGauss 数据库连接配置（兼容 PostgreSQL 协议）
     #
-    # 前置条件：先执行 sql/00_setup_db.sql 创建数据库和用户
-    # 重要：确保 pg_hba.conf 中 scms_user 认证方式为 md5
+    # 前置条件：直接使用 kikuchiyo 账号连接，无需额外创建用户
+    # 重要：确保 pg_hba.conf 中认证方式为 md5
     #       （openGauss 默认 SHA256，postgresql JDBC 仅支持 md5/scram）
-    #       gsql -d postgres -c "SELECT pg_reload_conf();" 重载配置
+    #       gsql -d postgres -p 26000 -U kikuchiyo -c "SELECT pg_reload_conf();"
     # ============================================================
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://127.0.0.1:5432/scms?currentSchema=public
-      &useUnicode=true
-      &characterEncoding=utf-8
-      &serverTimezone=Asia/Shanghai
-      &connectTimeout=10
-      &socketTimeout=30
-      &ApplicationName=scms
-    username: scms_user
-    password: Scms@123456
+    url: jdbc:postgresql://192.168.48.128:26000/postgres?currentSchema=kikuchiyo&useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&connectTimeout=10&socketTimeout=30&ApplicationName=scms
+    username: kikuchiyo
+    password: Kikuchiyo@114514
     type: com.alibaba.druid.pool.DruidDataSource
     # ---------- Druid 连接池参数（适配 openGauss/PG）----------
     druid:
@@ -62,9 +56,8 @@ spring:
       phy-max-use-count: 500
       # 初始化失败是否放弃（false=项目启动时若连不上数据库也不终止）
       fail-fast: true
-      # Druid 过滤器（由 DruidConfig.java 代码注入，不要在 yml 里重复配置，
-      # 否则自动创建的 WallFilter 无 dbType 会触发 NPE）
-      filters:
+      # Druid 过滤器（由 DruidConfig.java 的 WallFilter/StatFilter Bean 注入，
+      # 不在 yml 里配置 filters 列表，否则自动创建的 WallFilter 无 dbType 会触发 NPE）
       # 合并 SQL 统计
       connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
 
